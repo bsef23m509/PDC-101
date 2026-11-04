@@ -36,12 +36,17 @@ int CustomScattervV2(const void *sendbuf, const int sendcounts[],
     if (rank == root)
     {
         const int *src = (const int *)sendbuf;
+        int *r_offsets = (int *)malloc((p + 1) * sizeof(int));
+        r_offsets[0] = 0;
+        for (int i = 0; i < p; i++)
+            r_offsets[i + 1] = r_offsets[i] + sendcounts[i];
         for (int i = 0; i < p; i++)
         {
             int vi = (i - root + p) % p;
             for (int j = 0; j < sendcounts[i]; j++)
-                work[v_offsets[vi] + j] = src[v_offsets[vi] + j];
+                work[v_offsets[vi] + j] = src[r_offsets[i] + j];
         }
+        free(r_offsets);
     }
 
     int distance = p / 2;
@@ -105,27 +110,14 @@ int main(int argc, char *argv[])
         offsets[i + 1] = offsets[i] + counts[i];
     int total = offsets[p];
 
-    /* sendbuf indexed by virtual rank order at root. */
+    /* sendbuf indexed by real rank (matches MPI_Scatterv). */
     int *sendbuf = NULL;
     if (rank == root)
     {
-        int *v_counts  = (int *)malloc(p * sizeof(int));
-        int *v_offsets = (int *)malloc((p + 1) * sizeof(int));
-        for (int vi = 0; vi < p; vi++)
-            v_counts[vi] = counts[(vi + root) % p];
-        v_offsets[0] = 0;
-        for (int vi = 0; vi < p; vi++)
-            v_offsets[vi + 1] = v_offsets[vi] + v_counts[vi];
-
         sendbuf = (int *)malloc(total * sizeof(int));
         for (int i = 0; i < p; i++)
-        {
-            int vi = (i - root + p) % p;
             for (int j = 0; j < counts[i]; j++)
-                sendbuf[v_offsets[vi] + j] = (i + 1) * (j + 1);
-        }
-        free(v_counts);
-        free(v_offsets);
+                sendbuf[offsets[i] + j] = (i + 1) * (j + 1);
     }
 
     int *recvbuf = (int *)malloc(counts[rank] * sizeof(int));

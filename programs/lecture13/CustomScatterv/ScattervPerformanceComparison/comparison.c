@@ -29,8 +29,17 @@ int CustomScattervV3(const void *sendbuf, const int sendcounts[],
     if (rank == root)
     {
         const int *src = (const int *)sendbuf;
-        for (int j = 0; j < total; j++)
-            work[j] = src[j];
+        int *r_offsets = (int *)malloc((p + 1) * sizeof(int));
+        r_offsets[0] = 0;
+        for (int i = 0; i < p; i++)
+            r_offsets[i + 1] = r_offsets[i] + sendcounts[i];
+        for (int i = 0; i < p; i++)
+        {
+            int vi = (i - root + p) % p;
+            for (int j = 0; j < sendcounts[i]; j++)
+                work[v_offsets[vi] + j] = src[r_offsets[i] + j];
+        }
+        free(r_offsets);
     }
 
     int max_distance = 1;
@@ -84,19 +93,11 @@ int main(int argc, char *argv[])
     int *counts = (int *)malloc(p * sizeof(int));
     for (int i = 0; i < p; i++) counts[i] = i + 1;
 
-    int *v_counts  = (int *)malloc(p * sizeof(int));
-    int *v_offsets = (int *)malloc((p + 1) * sizeof(int));
-    for (int vi = 0; vi < p; vi++)
-        v_counts[vi] = counts[(vi + root) % p];
-    v_offsets[0] = 0;
-    for (int vi = 0; vi < p; vi++)
-        v_offsets[vi + 1] = v_offsets[vi] + v_counts[vi];
-    int total = v_offsets[p];
-
-    /* MPI_Scatterv needs real-rank-ordered displs. */
-    int *displs = (int *)malloc(p * sizeof(int));
+    /* Real-rank offsets (same layout as MPI_Scatterv displs). */
+    int *displs = (int *)malloc((p + 1) * sizeof(int));
     displs[0] = 0;
-    for (int i = 1; i < p; i++) displs[i] = displs[i-1] + counts[i-1];
+    for (int i = 0; i < p; i++) displs[i + 1] = displs[i] + counts[i];
+    int total = displs[p];
 
     int *sendbuf = NULL;
     if (rank == root)
@@ -104,7 +105,7 @@ int main(int argc, char *argv[])
         sendbuf = (int *)malloc(total * sizeof(int));
         for (int i = 0; i < p; i++)
             for (int j = 0; j < counts[i]; j++)
-                sendbuf[v_offsets[(i - root + p) % p] + j] = (i + 1) * (j + 1);
+                sendbuf[displs[i] + j] = (i + 1) * (j + 1);
     }
 
     int *recvbuf = (int *)malloc(counts[rank] * sizeof(int));
@@ -153,7 +154,7 @@ int main(int argc, char *argv[])
         printf("Efficiency Sp/p = %.6f\n", efficiency);
     }
 
-    free(counts); free(v_counts); free(v_offsets); free(displs);
+    free(counts); free(displs);
     free(recvbuf);
     if (rank == root) { free(sendbuf); free(mpi_sendbuf); }
     MPI_Finalize();

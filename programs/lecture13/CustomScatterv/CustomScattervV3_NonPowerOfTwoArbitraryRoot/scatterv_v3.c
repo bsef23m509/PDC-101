@@ -35,8 +35,17 @@ int CustomScattervV3(const void *sendbuf, const int sendcounts[],
     if (rank == root)
     {
         const int *src = (const int *)sendbuf;
-        for (int j = 0; j < total; j++)
-            work[j] = src[j];
+        int *r_offsets = (int *)malloc((p + 1) * sizeof(int));
+        r_offsets[0] = 0;
+        for (int i = 0; i < p; i++)
+            r_offsets[i + 1] = r_offsets[i] + sendcounts[i];
+        for (int i = 0; i < p; i++)
+        {
+            int vi = (i - root + p) % p;
+            for (int j = 0; j < sendcounts[i]; j++)
+                work[v_offsets[vi] + j] = src[r_offsets[i] + j];
+        }
+        free(r_offsets);
     }
 
     int max_distance = 1;
@@ -99,25 +108,20 @@ int main(int argc, char *argv[])
     for (int i = 0; i < p; i++)
         counts[i] = i + 1;
 
-    int *v_counts  = (int *)malloc(p * sizeof(int));
-    int *v_offsets = (int *)malloc((p + 1) * sizeof(int));
-    for (int vi = 0; vi < p; vi++)
-        v_counts[vi] = counts[(vi + root) % p];
-    v_offsets[0] = 0;
-    for (int vi = 0; vi < p; vi++)
-        v_offsets[vi + 1] = v_offsets[vi] + v_counts[vi];
-    int total = v_offsets[p];
+    /* Real-rank offsets for sendbuf (matches MPI_Scatterv). */
+    int *offsets = (int *)malloc((p + 1) * sizeof(int));
+    offsets[0] = 0;
+    for (int i = 0; i < p; i++)
+        offsets[i + 1] = offsets[i] + counts[i];
+    int total = offsets[p];
 
     int *sendbuf = NULL;
     if (rank == root)
     {
         sendbuf = (int *)malloc(total * sizeof(int));
         for (int i = 0; i < p; i++)
-        {
-            int vi = (i - root + p) % p;
             for (int j = 0; j < counts[i]; j++)
-                sendbuf[v_offsets[vi] + j] = (i + 1) * (j + 1);
-        }
+                sendbuf[offsets[i] + j] = (i + 1) * (j + 1);
     }
 
     int *recvbuf = (int *)malloc(counts[rank] * sizeof(int));
@@ -136,8 +140,7 @@ int main(int argc, char *argv[])
         printf("Error: V3 requires p >= 2 and a valid root.\n");
 
     free(counts);
-    free(v_counts);
-    free(v_offsets);
+    free(offsets);
     free(recvbuf);
     if (rank == root) free(sendbuf);
     MPI_Finalize();
