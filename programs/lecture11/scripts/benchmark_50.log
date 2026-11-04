@@ -1,0 +1,120 @@
+key: 5 
+Count: 9757 
+Sequential time: 1.933916 s
+Parallel computation: 0.000133 s
+Communication time: 1.611287 s
+Total runtime: 1.933990 s
+key: 5 
+Count: 9757 
+Sequential time: 2.139928 s
+Parallel computation: 0.000386 s
+Communication time: 1.830817 s
+Total runtime: 2.139999 s
+key: 43 
+Count: 49869 
+Sequential time: 3.580585 s
+Parallel computation: 0.032595 s
+Communication time: 1.709322 s
+Total runtime: 3.580948 s
+key: 43 
+Count: 49869 
+Sequential time: 3.427610 s
+Parallel computation: 0.041407 s
+Communication time: 1.638838 s
+Total runtime: 3.427993 s
+key: 50 
+Count: 99928 
+Sequential time: 4.926517 s
+Parallel computation: 0.034813 s
+Communication time: 1.637858 s
+Total runtime: 4.927253 s
+key: 50 
+Count: 99928 
+Sequential time: 5.334248 s
+Parallel computation: 0.036906 s
+Communication time: 1.738912 s
+Total runtime: 5.335004 s
+key: 42 
+Count: 250461 
+Sequential time: 10.658519 s
+Parallel computation: 0.045054 s
+Communication time: 1.988186 s
+Total runtime: 10.696172 s
+key: 42 
+Count: 250461 
+Sequential time: 10.802651 s
+Parallel computation: 0.048959 s
+Communication time: 1.868775 s
+Total runtime: 10.812726 s
+key: 50 
+Count: 500380 
+Sequential time: 21.325166 s
+Parallel computation: 0.076560 s
+Communication time: 3.017123 s
+Total runtime: 21.364980 s
+key: 50 
+Count: 500380 
+Sequential time: 21.194259 s
+Parallel computation: 0.076617 s
+Communication time: 2.814460 s
+Total runtime: 21.233965 s
+key: 28 
+Count: 999562 
+Sequential time: 36.085658 s
+Parallel computation: 0.116229 s
+Communication time: 5.397651 s
+Total runtime: 36.167945 s
+key: 28 
+Count: 999562 
+Sequential time: 40.787788 s
+Parallel computation: 0.115892 s
+Communication time: 5.332184 s
+Total runtime: 40.860965 s
+key: 12 
+Count: 1501751 
+Sequential time: 63.689058 s
+Parallel computation: 0.158560 s
+Communication time: 7.757159 s
+Total runtime: 63.807974 s
+key: 12 
+Count: 1501751 
+Sequential time: 58.434216 s
+Parallel computation: 0.183296 s
+Communication time: 7.491168 s
+Total runtime: 58.542999 s
+key: 84 
+Count: 2498218 
+Sequential time: 108.212160 s
+Parallel computation: 0.272777 s
+Communication time: 11.910558 s
+Total runtime: 108.427951 s
+key: 84 
+Count: 2498218 
+Sequential time: 96.214795 s
+Parallel computation: 0.276022 s
+Communication time: 12.030625 s
+Total runtime: 96.432967 s
+key: 82 
+Count: 3502777 
+Sequential time: 133.437982 s
+Parallel computation: 0.358968 s
+Communication time: 16.972250 s
+Total runtime: 133.750961 s
+key: 82 
+Count: 3502777 
+Sequential time: 140.020124 s
+Parallel computation: 0.383484 s
+Communication time: 16.766609 s
+Total runtime: 140.330160 s
+key: 19 
+Count: 5003225 
+Sequential time: 207.480115 s
+Parallel computation: 1.156151 s
+Communication time: 28.782605 s
+Total runtime: 208.013061 s
+key: 19 
+Count: 5003225 
+Sequential time: 208.656374 s
+Parallel computation: 0.511394 s
+Communication time: 26.581008 s
+Total runtime: 209.079958 s

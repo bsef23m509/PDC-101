@@ -1,0 +1,2 @@
+compile: mpicc bsef23m509_PiEst.c -o p
+run: mpirun -np P ./p N [seed]

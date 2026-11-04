@@ -1,0 +1,46 @@
+[1/40] p1 | Processes=50 | N=1000000
+  Completed
+[2/40] p2 | Processes=50 | N=1000000
+  Completed
+[3/40] p1 | Processes=50 | N=5000000
+  Completed
+[4/40] p2 | Processes=50 | N=5000000
+  Completed
+[5/40] p1 | Processes=50 | N=10000000
+  Completed
+[6/40] p2 | Processes=50 | N=10000000
+  Completed
+[7/40] p1 | Processes=50 | N=25000000
+  Completed
+[8/40] p2 | Processes=50 | N=25000000
+  Completed
+[9/40] p1 | Processes=50 | N=50000000
+  Completed
+[10/40] p2 | Processes=50 | N=50000000
+  Completed
+[11/40] p1 | Processes=50 | N=100000000
+  Completed
+[12/40] p2 | Processes=50 | N=100000000
+  Completed
+[13/40] p1 | Processes=50 | N=150000000
+  Completed
+[14/40] p2 | Processes=50 | N=150000000
+  Completed
+[15/40] p1 | Processes=50 | N=250000000
+  Completed
+[16/40] p2 | Processes=50 | N=250000000
+  Completed
+[17/40] p1 | Processes=50 | N=350000000
+  Completed
+[18/40] p2 | Processes=50 | N=350000000
+  Completed
+[19/40] p1 | Processes=50 | N=500000000
+  Completed
+[20/40] p2 | Processes=50 | N=500000000
+  Completed
+
+Benchmark finished.
+Total runs attempted: 20
+Failed runs: 0
+Results: benchmark_50_results.csv
+Full output log: benchmark_50.log
