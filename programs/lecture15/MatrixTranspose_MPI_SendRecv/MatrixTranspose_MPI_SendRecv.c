@@ -154,18 +154,20 @@ int main(int argc, char *argv[])
             printf("Parallel Execution with 1 Process (t1 = tp): %.9f s\n"
                    "ts/t1: %.4f\n\n", tp, ts / tp);
 
-        /* CSV row */
-        printf("CSV Output:\n");
-        if (P == 1)
-            printf("MatrixTranspose_MPI_SendRecv,%d,%d,%.9f,%.9f,%.9f,%.4f,"
-                   "%.4f,%.4f,%.9f,%.9f,%.9f,%.4f\n",
-                   N, P, ts, tp, tp, ts/tp, Sp, E,
-                   sequential_time, parallel_time, comm_max, ratio);
-        else
-            printf("MatrixTranspose_MPI_SendRecv,%d,%d,%.9f,,%.9f,,%.4f,%.4f,"
-                   "%.9f,%.9f,%.9f,%.4f\n",
-                   N, P, ts, tp, Sp, E,
-                   sequential_time, parallel_time, comm_max, ratio);
+        FILE *csv = fopen("../results.csv", "a");
+        if (csv) {
+            if (P == 1)
+                fprintf(csv, "MatrixTranspose_MPI_SendRecv,%d,%d,%.9f,%.9f,%.9f,%.4f,"
+                        "%.4f,%.4f,%.9f,%.9f,%.9f,%.4f\n",
+                        N, P, ts, tp, tp, ts/tp, Sp, E,
+                        sequential_time, parallel_time, comm_max, ratio);
+            else
+                fprintf(csv, "MatrixTranspose_MPI_SendRecv,%d,%d,%.9f,,%.9f,,%.4f,%.4f,"
+                        "%.9f,%.9f,%.9f,%.4f\n",
+                        N, P, ts, tp, Sp, E,
+                        sequential_time, parallel_time, comm_max, ratio);
+            fclose(csv);
+        }
     }
 
     free(local_A); free(local_B);

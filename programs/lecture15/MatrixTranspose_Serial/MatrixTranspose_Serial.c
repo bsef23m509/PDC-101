@@ -67,8 +67,11 @@ int main(int argc, char *argv[])
     printf("Matrix Size: %dx%d\n", N, N);
     printf("Sequential Execution Time (ts): %.9f s\n\n", ts);
 
-    /* CSV row (append to results.csv manually or redirect) */
-    printf("Output for CSV: MatrixTranspose_Serial,%d,1,%.9f,,,,,,,,,\n", N, ts);
+    FILE *csv = fopen("../results.csv", "a");
+    if (csv) {
+        fprintf(csv, "MatrixTranspose_Serial,%d,1,%.9f,,,,,,,,,\n", N, ts);
+        fclose(csv);
+    }
 
     free(A);
     free(B);
