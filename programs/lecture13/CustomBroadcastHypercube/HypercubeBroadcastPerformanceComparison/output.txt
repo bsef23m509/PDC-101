@@ -1,0 +1,8 @@
+p                 = 1
+root              = 0
+
+MPI_Bcast         = 0.552 us
+CustomHypercubeV3 = 0.137 us
+
+Sp                = 4.0292
+Efficiency Sp/p   = 4.029198

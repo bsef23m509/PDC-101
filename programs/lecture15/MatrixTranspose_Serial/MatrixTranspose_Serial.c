@@ -1,12 +1,3 @@
-/*
- * MatrixTranspose_Serial.c
- * Serial matrix transpose: B[j][i] = A[i][j]
- * Provides the sequential baseline time ts.
- *
- * Compile: gcc MatrixTranspose_Serial.c -o MatrixTranspose_Serial
- * Run:     ./MatrixTranspose_Serial <N>
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>

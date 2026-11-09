@@ -1,0 +1,8 @@
+p              = 1
+root           = 0
+
+MPI_Reduce     = 4.605 us
+CustomV3       = 0.215 us
+
+Sp             = 21.4186
+Efficiency Sp/p= 21.418604

@@ -1,0 +1,15 @@
+Rank 2 received: 30 60 90 120
+Rank 3 received: 40 80 120 160
+Rank 4 received: 50 100 150 200
+Rank 5 received: 60 120 180 240
+Rank 6 received: 70 140 210 280
+Rank 10 received: 110 220 330 440
+Rank 12 received: 130 260 390 520
+Rank 13 received: 140 280 420 560
+Rank 8 received: 90 180 270 360
+Rank 9 received: 100 200 300 400
+Rank 14 received: 150 300 450 600
+Rank 0 received: 10 20 30 40
+Rank 7 received: 80 160 240 320
+Rank 11 received: 120 240 360 480
+Rank 1 received: 20 40 60 80

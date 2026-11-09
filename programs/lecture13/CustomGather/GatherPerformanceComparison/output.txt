@@ -1,0 +1,8 @@
+p              = 1
+root           = 0
+
+MPI_Reduce     = 4.241 us
+CustomGatherV3 = 0.159 us
+
+Sp             = 26.6729
+Efficiency Sp/p= 26.672934

@@ -1,0 +1,8 @@
+p              = 1
+root           = 0
+
+MPI_Bcast      = 0.471 us
+CustomMeshV3   = 0.248 us
+
+Sp             = 1.8992
+Efficiency Sp/p= 1.899195

@@ -1,0 +1,16 @@
+Rank 1 received (2 ints): 2 4
+Rank 2 received (3 ints): 3 6 9
+Rank 5 received (6 ints): 6 12 18 24 30 36
+Rank 7 received (8 ints): 8 16 24 32 40 48 56 64
+Rank 6 received (7 ints): 7 14 21 28 35 42 49
+Rank 9 received (10 ints): 10 20 30 40 50 60 70 80 90 100
+Rank 13 received (14 ints): 14 28 42 56 70 84 98 112 126 140 154 168 182 196
+Rank 8 received (9 ints): 9 18 27 36 45 54 63 72 81
+Rank 10 received (11 ints): 11 22 33 44 55 66 77 88 99 110 121
+Rank 3 received (4 ints): 4 8 12 16
+Rank 11 received (12 ints): 12 24 36 48 60 72 84 96 108 120 132 144
+Rank 4 received (5 ints): 5 10 15 20 25
+Rank 15 received (16 ints): 16 32 48 64 80 96 112 128 144 160 176 192 208 224 240 256
+Rank 12 received (13 ints): 13 26 39 52 65 78 91 104 117 130 143 156 169
+Rank 14 received (15 ints): 15 30 45 60 75 90 105 120 135 150 165 180 195 210 225
+Rank 0 received (1 ints): 1

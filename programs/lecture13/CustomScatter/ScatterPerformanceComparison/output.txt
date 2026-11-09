@@ -1,0 +1,8 @@
+p              = 1
+root           = 0
+
+MPI_Scatter    = 1592.064 us
+CustomV3       = 0.243 us
+
+Sp             = 6551.7056
+Efficiency Sp/p= 6551.705557
