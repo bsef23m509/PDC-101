@@ -1,0 +1,12 @@
+Process 1: starting computation (will take 2 second(s))
+Process 3: starting computation (will take 4 second(s))
+Process 0: starting computation (will take 1 second(s))
+Process 2: starting computation (will take 3 second(s))
+Process 0: computation done in 1.000 s, now waiting at barrier
+Process 1: computation done in 2.000 s, now waiting at barrier
+Process 2: computation done in 3.000 s, now waiting at barrier
+Process 0: passed barrier | compute=1.000 s | wait=3.000 s | total=4.000 s
+Process 1: passed barrier | compute=2.000 s | wait=2.000 s | total=4.000 s
+Process 2: passed barrier | compute=3.000 s | wait=1.000 s | total=4.000 s
+Process 3: computation done in 4.000 s, now waiting at barrier
+Process 3: passed barrier | compute=4.000 s | wait=0.000 s | total=4.000 s
