@@ -3,12 +3,12 @@ Dimensions               : 1280 x 720
 Processes                : 8
 Distribution             : Column block
 Threshold                : 100
-Ts (sequential baseline) : 1.254017 s
-Sequential time (I/O)    : 1.209800 s
-Parallel time            : 0.057048 s  (grayscale + Sobel)
-Communication time       : 0.044329 s  (scatter + halo + gather)
-Tp (total parallel)      : 2.559870 s
-Speedup Sp               : 0.4899
+Ts (sequential baseline) : 1.375196 s
+Sequential time (I/O)    : 1.044584 s
+Parallel time            : 0.057093 s
+Communication time       : 0.038557 s
+Tp (total parallel)      : 2.509608 s
+Speedup Sp               : 0.5480
 Comm/Computation ratio   : 0.0350
-Efficiency E             : 0.0612
+Efficiency E             : 0.0685
 Output image             : ./image2_1280x720_edge_p2.bmp

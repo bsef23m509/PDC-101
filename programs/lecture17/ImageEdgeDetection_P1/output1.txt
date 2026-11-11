@@ -3,12 +3,12 @@ Dimensions               : 256 x 256
 Processes                : 8
 Distribution             : Row block
 Threshold                : 100
-Ts (sequential baseline) : 0.111893 s
-Sequential time (I/O)    : 0.100575 s
-Parallel time            : 0.055173 s  (grayscale + Sobel)
-Communication time       : 0.011401 s  (scatter + halo + gather)
-Tp (total parallel)      : 0.282866 s
-Speedup Sp               : 0.3956
-Comm/Computation ratio   : 0.0732
-Efficiency E             : 0.0494
+Ts (sequential baseline) : 0.094697 s
+Sequential time (I/O)    : 0.104104 s
+Parallel time            : 0.035353 s
+Communication time       : 0.005186 s
+Tp (total parallel)      : 0.240408 s
+Speedup Sp               : 0.3939
+Comm/Computation ratio   : 0.0372
+Efficiency E             : 0.0492
 Output image             : ./image1_256x256_edge_p1.bmp

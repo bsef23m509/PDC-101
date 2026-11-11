@@ -1,5 +1,5 @@
 Input image  : ./image2_1280x720.bmp
 Dimensions   : 1280 x 720
 Threshold    : 100
-Ts           : 1.899708 s
+Ts           : 1.799496 s
 Output image : ./image2_1280x720_edge_seq.bmp

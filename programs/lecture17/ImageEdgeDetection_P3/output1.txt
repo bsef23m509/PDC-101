@@ -5,12 +5,12 @@ Process grid             : 2 x 4
 Block size               : 32 x 32
 Distribution             : 2D block-cyclic
 Threshold                : 100
-Ts (sequential baseline) : 0.182823 s
-Sequential time (I/O)    : 0.158529 s
-Parallel time            : 0.034516 s  (grayscale + Sobel)
-Communication time       : 0.025085 s  (scatter + halo + gather)
-Tp (total parallel)      : 0.404004 s
-Speedup Sp               : 0.4525
-Comm/Computation ratio   : 0.1299
-Efficiency E             : 0.0566
+Ts (sequential baseline) : 0.156821 s
+Sequential time (I/O)    : 0.113246 s
+Parallel time            : 0.030989 s
+Communication time       : 0.021999 s
+Tp (total parallel)      : 0.327760 s
+Speedup Sp               : 0.4785
+Comm/Computation ratio   : 0.1525
+Efficiency E             : 0.0598
 Output image             : ./image1_256x256_edge_p3.bmp
