@@ -1,18 +1,3 @@
-/*
- * ImageEdgeDetection_P3.c
- * MPI parallel edge detection – 2D block-cyclic distribution.
- * Compile: mpicc -O2 -o ImageEdgeDetection_P3 p3.c -lm
- * Run:     mpirun -np 4 ./ImageEdgeDetection_P3 input.bmp
- *
- * Process grid: grid_rows x grid_cols (closest to square).
- * Block size: BLOCK_R x BLOCK_C pixels.
- * Block at image-block position (br, bc) goes to process
- *   (br % grid_rows, bc % grid_cols).
- * Halo: rank 0 gathers all gray pixels and broadcasts the full
- *   gray image so every process can apply the 3x3 Sobel mask
- *   without custom per-block point-to-point exchanges.
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -135,7 +120,6 @@ static unsigned char *seq_edge(const unsigned char *rgb, int width, int height)
     return edge;
 }
 
-/* Compute a near-square 2D grid for nprocs processes. */
 static void compute_grid(int nprocs, int *gr, int *gc)
 {
     *gr = (int)sqrt((double)nprocs);
@@ -143,15 +127,8 @@ static void compute_grid(int nprocs, int *gr, int *gc)
     *gc = nprocs / *gr;
 }
 
-/*
- * A single 2D block owned by a process: top-left corner (r0,c0) and size rn x cn.
- */
 typedef struct { int r0, c0, rn, cn; } Block;
 
-/*
- * Build the list of blocks owned by process (pr, pc) in a grid_r x grid_c grid
- * over an image of size img_h x img_w with block size BLOCK_R x BLOCK_C.
- */
 static Block *build_block_list(int pr, int pc, int grid_r, int grid_c,
                                 int img_h, int img_w, int *nblocks_out)
 {
@@ -175,7 +152,6 @@ static Block *build_block_list(int pr, int pc, int grid_r, int grid_c,
     return list;
 }
 
-/* Total pixel count across a block list. */
 static int block_list_npix(const Block *bl, int nb)
 {
     int n = 0;
@@ -183,7 +159,6 @@ static int block_list_npix(const Block *bl, int nb)
     return n;
 }
 
-/* Pack RGB pixels for all blocks in a list into a contiguous buffer. */
 static void pack_blocks_rgb(const unsigned char *src, int width,
                              const Block *bl, int nb, unsigned char *dst)
 {
@@ -195,7 +170,6 @@ static void pack_blocks_rgb(const unsigned char *src, int width,
         }
 }
 
-/* Unpack gray pixels from a contiguous buffer back into the full image. */
 static void unpack_blocks(const unsigned char *src, int width,
                            const Block *bl, int nb, unsigned char *dst)
 {
@@ -226,7 +200,6 @@ int main(int argc, char *argv[])
     unsigned char *rgb_all = NULL;
     double Ts = 0.0;
 
-    /* 1. Rank 0: read image + sequential baseline for Ts */
     if (rank == 0) {
         double ts0 = MPI_Wtime();
         rgb_all = read_bmp(input_path, &width, &height);
@@ -243,30 +216,25 @@ int main(int argc, char *argv[])
     MPI_Bcast(&width,  1, MPI_INT,    0, MPI_COMM_WORLD);
     MPI_Bcast(&height, 1, MPI_INT,    0, MPI_COMM_WORLD);
 
-    /* 2. 2D process grid and block list for this process */
     int grid_r, grid_c;
     compute_grid(nprocs, &grid_r, &grid_c);
     int pr = rank / grid_c;
     int pc = rank % grid_c;
 
     int my_nb;
-    Block *my_blocks = build_block_list(pr, pc, grid_r, grid_c,
-                                        height, width, &my_nb);
+    Block *my_blocks = build_block_list(pr, pc, grid_r, grid_c, height, width, &my_nb);
     int my_npix = block_list_npix(my_blocks, my_nb);
 
-    /* 3. Rank 0 packs and scatters RGB blocks to each process */
     double t_comm0 = MPI_Wtime();
     int *sendcounts = calloc(nprocs, sizeof(int));
     int *sdispls    = calloc(nprocs, sizeof(int));
     unsigned char *send_buf = NULL;
-
     if (rank == 0) {
         int off = 0;
         for (int dst = 0; dst < nprocs; dst++) {
-            int dst_pr = dst / grid_c, dst_pc = dst % grid_c;
             int dst_nb;
-            Block *dst_bl = build_block_list(dst_pr, dst_pc, grid_r, grid_c,
-                                              height, width, &dst_nb);
+            Block *dst_bl = build_block_list(dst / grid_c, dst % grid_c,
+                                              grid_r, grid_c, height, width, &dst_nb);
             sendcounts[dst] = block_list_npix(dst_bl, dst_nb) * 3;
             sdispls[dst]    = off;
             off            += sendcounts[dst];
@@ -274,17 +242,14 @@ int main(int argc, char *argv[])
         }
         send_buf = malloc(off);
         for (int dst = 0; dst < nprocs; dst++) {
-            int dst_pr = dst / grid_c, dst_pc = dst % grid_c;
             int dst_nb;
-            Block *dst_bl = build_block_list(dst_pr, dst_pc, grid_r, grid_c,
-                                              height, width, &dst_nb);
-            pack_blocks_rgb(rgb_all, width, dst_bl, dst_nb,
-                            send_buf + sdispls[dst]);
+            Block *dst_bl = build_block_list(dst / grid_c, dst % grid_c,
+                                              grid_r, grid_c, height, width, &dst_nb);
+            pack_blocks_rgb(rgb_all, width, dst_bl, dst_nb, send_buf + sdispls[dst]);
             free(dst_bl);
         }
         free(rgb_all);
     }
-
     unsigned char *my_rgb = malloc(my_npix * 3);
     MPI_Scatterv(send_buf, sendcounts, sdispls, MPI_UNSIGNED_CHAR,
                  my_rgb, my_npix * 3, MPI_UNSIGNED_CHAR,
@@ -293,7 +258,6 @@ int main(int argc, char *argv[])
     free(sendcounts); free(sdispls);
     double t_comm_scatter = MPI_Wtime() - t_comm0;
 
-    /* 4. Grayscale conversion */
     double t_par0 = MPI_Wtime();
     unsigned char *my_gray = malloc(my_npix);
     for (int i = 0; i < my_npix; i++) {
@@ -304,22 +268,15 @@ int main(int argc, char *argv[])
     MPI_Barrier(MPI_COMM_WORLD);
     double t_par_gray = MPI_Wtime() - t_par0;
 
-    /*
-     * 5. Halo exchange for 2D block-cyclic:
-     * Gather all gray pixels at rank 0, then broadcast the complete
-     * gray image so every process has the full context for Sobel.
-     */
     double t_halo0 = MPI_Wtime();
-
     int *recvcounts_g = calloc(nprocs, sizeof(int));
     int *rdispls_g    = calloc(nprocs, sizeof(int));
     if (rank == 0) {
         int off = 0;
         for (int src = 0; src < nprocs; src++) {
-            int src_pr = src / grid_c, src_pc = src % grid_c;
             int src_nb;
-            Block *src_bl = build_block_list(src_pr, src_pc, grid_r, grid_c,
-                                              height, width, &src_nb);
+            Block *src_bl = build_block_list(src / grid_c, src % grid_c,
+                                              grid_r, grid_c, height, width, &src_nb);
             recvcounts_g[src] = block_list_npix(src_bl, src_nb);
             rdispls_g[src]    = off;
             off              += recvcounts_g[src];
@@ -337,24 +294,15 @@ int main(int argc, char *argv[])
     free(my_gray);
     free(recvcounts_g); free(rdispls_g);
 
-    /* Rank 0 unpacks the gathered gray into the full image, then broadcasts */
     unsigned char *gray_all = malloc(height * width);
     if (rank == 0) {
+        int packed_off = 0;
         for (int src = 0; src < nprocs; src++) {
-            int src_pr = src / grid_c, src_pc = src % grid_c;
             int src_nb;
-            Block *src_bl = build_block_list(src_pr, src_pc, grid_r, grid_c,
-                                              height, width, &src_nb);
-            int packed_off = 0;
-            for (int j = 0; j < src; j++) {
-                int pj_pr = j / grid_c, pj_pc = j % grid_c;
-                int pj_nb;
-                Block *pj_bl = build_block_list(pj_pr, pj_pc, grid_r, grid_c,
-                                                height, width, &pj_nb);
-                packed_off += block_list_npix(pj_bl, pj_nb);
-                free(pj_bl);
-            }
+            Block *src_bl = build_block_list(src / grid_c, src % grid_c,
+                                              grid_r, grid_c, height, width, &src_nb);
             unpack_blocks(recv_gray + packed_off, width, src_bl, src_nb, gray_all);
+            packed_off += block_list_npix(src_bl, src_nb);
             free(src_bl);
         }
         free(recv_gray);
@@ -362,13 +310,11 @@ int main(int argc, char *argv[])
     MPI_Bcast(gray_all, height * width, MPI_UNSIGNED_CHAR, 0, MPI_COMM_WORLD);
     double t_halo = MPI_Wtime() - t_halo0;
 
-    /* 6. Sobel edge detection on this process's blocks using the full gray image */
     double t_sobel0 = MPI_Wtime();
     int Gx[3][3] = { {-1,0,1},{-2,0,2},{-1,0,1} };
     int Gy[3][3] = { {-1,-2,-1},{0,0,0},{1,2,1} };
     const int threshold = 100;
     unsigned char *my_edge = calloc(my_npix, 1);
-
     int pixel_idx = 0;
     for (int i = 0; i < my_nb; i++) {
         for (int r = my_blocks[i].r0; r < my_blocks[i].r0 + my_blocks[i].rn; r++) {
@@ -391,17 +337,15 @@ int main(int argc, char *argv[])
     double t_par_sobel = MPI_Wtime() - t_sobel0;
     double t_par_local = t_par_gray + t_par_sobel;
 
-    /* 7. Gather edge blocks at rank 0 */
     double t_gather0 = MPI_Wtime();
     int *recvcounts_e = calloc(nprocs, sizeof(int));
     int *rdispls_e    = calloc(nprocs, sizeof(int));
     if (rank == 0) {
         int off = 0;
         for (int src = 0; src < nprocs; src++) {
-            int src_pr = src / grid_c, src_pc = src % grid_c;
             int src_nb;
-            Block *src_bl = build_block_list(src_pr, src_pc, grid_r, grid_c,
-                                              height, width, &src_nb);
+            Block *src_bl = build_block_list(src / grid_c, src % grid_c,
+                                              grid_r, grid_c, height, width, &src_nb);
             recvcounts_e[src] = block_list_npix(src_bl, src_nb);
             rdispls_e[src]    = off;
             off              += recvcounts_e[src];
@@ -420,26 +364,17 @@ int main(int argc, char *argv[])
     free(recvcounts_e); free(rdispls_e);
     double t_gather = MPI_Wtime() - t_gather0;
 
-    /* 8. Rank 0: unpack and write output */
     double t_write0 = MPI_Wtime(), t_write = 0;
     char out_path[1024] = "";
     if (rank == 0) {
         unsigned char *edge_all = calloc(height * width, 1);
+        int packed_off = 0;
         for (int src = 0; src < nprocs; src++) {
-            int src_pr = src / grid_c, src_pc = src % grid_c;
             int src_nb;
-            Block *src_bl = build_block_list(src_pr, src_pc, grid_r, grid_c,
-                                              height, width, &src_nb);
-            int packed_off = 0;
-            for (int j = 0; j < src; j++) {
-                int pj_pr = j / grid_c, pj_pc = j % grid_c;
-                int pj_nb;
-                Block *pj_bl = build_block_list(pj_pr, pj_pc, grid_r, grid_c,
-                                                height, width, &pj_nb);
-                packed_off += block_list_npix(pj_bl, pj_nb);
-                free(pj_bl);
-            }
+            Block *src_bl = build_block_list(src / grid_c, src % grid_c,
+                                              grid_r, grid_c, height, width, &src_nb);
             unpack_blocks(recv_edge + packed_off, width, src_bl, src_nb, edge_all);
+            packed_off += block_list_npix(src_bl, src_nb);
             free(src_bl);
         }
         free(recv_edge);
@@ -450,7 +385,6 @@ int main(int argc, char *argv[])
     }
     MPI_Bcast(&t_write, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
-    /* 9. Reduce timing and print */
     double t_total      = MPI_Wtime() - t_total_start;
     double t_comm_local = t_comm_scatter + t_halo + t_gather;
     double t_seq_local  = t_write;
@@ -477,8 +411,8 @@ int main(int argc, char *argv[])
         printf("Threshold                : %d\n", threshold);
         printf("Ts (sequential baseline) : %.6f s\n", Ts);
         printf("Sequential time (I/O)    : %.6f s\n", t_seq_max);
-        printf("Parallel time            : %.6f s  (grayscale + Sobel)\n", t_par_max);
-        printf("Communication time       : %.6f s  (scatter + halo + gather)\n", t_comm_max);
+        printf("Parallel time            : %.6f s\n", t_par_max);
+        printf("Communication time       : %.6f s\n", t_comm_max);
         printf("Tp (total parallel)      : %.6f s\n", Tp);
         printf("Speedup Sp               : %.4f\n", Sp);
         printf("Comm/Computation ratio   : %.4f\n", comm_ratio);

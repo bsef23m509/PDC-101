@@ -1,10 +1,3 @@
-/*
- * ImageEdgeDetection_P2.c
- * MPI parallel edge detection – column block distribution.
- * Compile: mpicc -O2 -o ImageEdgeDetection_P2 p2.c -lm
- * Run:     mpirun -np 4 ./ImageEdgeDetection_P2 input.bmp
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -132,15 +125,7 @@ static void pack_cols_rgb(const unsigned char *src, int height, int fw,
         memcpy(dst + r*nc*3, src + (r*fw + col0)*3, nc*3);
 }
 
-/* Pack gray columns [col0, col0+nc) into a contiguous buffer. */
-static void pack_cols(const unsigned char *src, int height, int fw,
-                       int col0, int nc, unsigned char *dst)
-{
-    for (int r = 0; r < height; r++)
-        memcpy(dst + r*nc, src + r*fw + col0, nc);
-}
-
-/* Unpack contiguous column buffer back into a full image at [col0, col0+nc). */
+/* Unpack contiguous column buffer back into a full image at columns [col0, col0+nc). */
 static void unpack_cols(const unsigned char *src, int height, int fw,
                          int col0, int nc, unsigned char *dst)
 {
@@ -167,7 +152,6 @@ int main(int argc, char *argv[])
     unsigned char *rgb_all = NULL;
     double Ts = 0.0;
 
-    /* 1. Rank 0: read image + sequential baseline for Ts */
     if (rank == 0) {
         double ts0 = MPI_Wtime();
         rgb_all = read_bmp(input_path, &width, &height);
@@ -189,7 +173,6 @@ int main(int argc, char *argv[])
         free(rgb_all); MPI_Finalize(); return 1;
     }
 
-    /* 2. Column distribution */
     int *col_counts  = malloc(nprocs * sizeof(int));
     int *col_offsets = malloc(nprocs * sizeof(int));
     int base = width / nprocs, rem = width % nprocs;
@@ -202,12 +185,10 @@ int main(int argc, char *argv[])
     int my_cols   = col_counts[rank];
     int my_offset = col_offsets[rank];
 
-    /* 3. Pack RGB column blocks and scatter */
     double t_comm0 = MPI_Wtime();
     int *sendcounts = malloc(nprocs * sizeof(int));
     int *sdispls    = malloc(nprocs * sizeof(int));
     unsigned char *send_buf = NULL;
-
     if (rank == 0) {
         int off = 0;
         for (int i = 0; i < nprocs; i++) {
@@ -222,7 +203,6 @@ int main(int argc, char *argv[])
                           send_buf + sdispls[i]);
         free(rgb_all);
     }
-
     unsigned char *my_rgb = malloc(height * my_cols * 3);
     MPI_Scatterv(send_buf, sendcounts, sdispls, MPI_UNSIGNED_CHAR,
                  my_rgb, height * my_cols * 3, MPI_UNSIGNED_CHAR,
@@ -231,7 +211,6 @@ int main(int argc, char *argv[])
     free(sendcounts); free(sdispls);
     double t_comm_scatter = MPI_Wtime() - t_comm0;
 
-    /* 4. Grayscale conversion */
     double t_par0 = MPI_Wtime();
     unsigned char *my_gray = malloc(height * my_cols);
     for (int i = 0; i < height * my_cols; i++) {
@@ -242,7 +221,6 @@ int main(int argc, char *argv[])
     MPI_Barrier(MPI_COMM_WORLD);
     double t_par_gray = MPI_Wtime() - t_par0;
 
-    /* 5. Halo exchange: exchange left/right ghost columns with neighbours */
     double t_halo0 = MPI_Wtime();
     int ext_cols = my_cols + 2;
     unsigned char *ext = calloc(height * ext_cols, 1);
@@ -255,7 +233,6 @@ int main(int argc, char *argv[])
         sl[r] = my_gray[r*my_cols];
         sr[r] = my_gray[r*my_cols + my_cols - 1];
     }
-
     int prev = rank - 1, next_rank = rank + 1;
     MPI_Request reqs[4]; int nreqs = 0;
     if (prev >= 0) {
@@ -267,22 +244,18 @@ int main(int argc, char *argv[])
         MPI_Irecv(rr, height, MPI_UNSIGNED_CHAR, next_rank, 0, MPI_COMM_WORLD, &reqs[nreqs++]);
     }
     MPI_Waitall(nreqs, reqs, MPI_STATUSES_IGNORE);
-
     if (prev >= 0)
         for (int r = 0; r < height; r++) ext[r*ext_cols + 0] = rl[r];
     if (next_rank < nprocs)
         for (int r = 0; r < height; r++) ext[r*ext_cols + ext_cols - 1] = rr[r];
-
     free(my_gray); free(sl); free(sr); free(rl); free(rr);
     double t_halo = MPI_Wtime() - t_halo0;
 
-    /* 6. Sobel edge detection */
     double t_sobel0 = MPI_Wtime();
     int Gx[3][3] = { {-1,0,1},{-2,0,2},{-1,0,1} };
     int Gy[3][3] = { {-1,-2,-1},{0,0,0},{1,2,1} };
     const int threshold = 100;
     unsigned char *my_edge = calloc(height * my_cols, 1);
-
     for (int r = 1; r < height - 1; r++) {
         for (int c = 0; c < my_cols; c++) {
             int global_c = my_offset + c;
@@ -300,7 +273,6 @@ int main(int argc, char *argv[])
     double t_par_sobel = MPI_Wtime() - t_sobel0;
     double t_par_local = t_par_gray + t_par_sobel;
 
-    /* 7. Pack edge columns and gather at rank 0 */
     double t_gather0 = MPI_Wtime();
     int *recvcounts = malloc(nprocs * sizeof(int));
     int *rdispls    = malloc(nprocs * sizeof(int));
@@ -316,7 +288,6 @@ int main(int argc, char *argv[])
     free(my_edge); free(recvcounts); free(rdispls);
     double t_gather = MPI_Wtime() - t_gather0;
 
-    /* 8. Rank 0: unpack columns and write output */
     double t_write0 = MPI_Wtime(), t_write = 0;
     char out_path[1024] = "";
     if (rank == 0) {
@@ -335,7 +306,6 @@ int main(int argc, char *argv[])
     }
     MPI_Bcast(&t_write, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
-    /* 9. Reduce timing and print */
     double t_total      = MPI_Wtime() - t_total_start;
     double t_comm_local = t_comm_scatter + t_halo + t_gather;
     double t_seq_local  = t_write;
@@ -360,8 +330,8 @@ int main(int argc, char *argv[])
         printf("Threshold                : %d\n", threshold);
         printf("Ts (sequential baseline) : %.6f s\n", Ts);
         printf("Sequential time (I/O)    : %.6f s\n", t_seq_max);
-        printf("Parallel time            : %.6f s  (grayscale + Sobel)\n", t_par_max);
-        printf("Communication time       : %.6f s  (scatter + halo + gather)\n", t_comm_max);
+        printf("Parallel time            : %.6f s\n", t_par_max);
+        printf("Communication time       : %.6f s\n", t_comm_max);
         printf("Tp (total parallel)      : %.6f s\n", Tp);
         printf("Speedup Sp               : %.4f\n", Sp);
         printf("Comm/Computation ratio   : %.4f\n", comm_ratio);
