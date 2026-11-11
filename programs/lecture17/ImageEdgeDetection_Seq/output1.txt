@@ -1,0 +1,5 @@
+Input image  : ./image1_256x256.bmp
+Dimensions   : 256 x 256
+Threshold    : 100
+Ts           : 0.132574 s
+Output image : ./image1_256x256_edge_seq.bmp

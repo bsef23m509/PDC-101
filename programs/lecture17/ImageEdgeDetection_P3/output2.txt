@@ -1,0 +1,16 @@
+Input image              : ./image2_1280x720.bmp
+Dimensions               : 1280 x 720
+Processes                : 8
+Process grid             : 2 x 4
+Block size               : 32 x 32
+Distribution             : 2D block-cyclic
+Threshold                : 100
+Ts (sequential baseline) : 1.241527 s
+Sequential time (I/O)    : 1.282795 s
+Parallel time            : 0.053655 s  (grayscale + Sobel)
+Communication time       : 0.100627 s  (scatter + halo + gather)
+Tp (total parallel)      : 2.680393 s
+Speedup Sp               : 0.4632
+Comm/Computation ratio   : 0.0753
+Efficiency E             : 0.0579
+Output image             : ./image2_1280x720_edge_p3.bmp

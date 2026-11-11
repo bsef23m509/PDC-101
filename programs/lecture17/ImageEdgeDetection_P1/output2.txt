@@ -1,0 +1,14 @@
+Input image              : ./image2_1280x720.bmp
+Dimensions               : 1280 x 720
+Processes                : 8
+Distribution             : Row block
+Threshold                : 100
+Ts (sequential baseline) : 1.689635 s
+Sequential time (I/O)    : 1.314729 s
+Parallel time            : 0.062938 s  (grayscale + Sobel)
+Communication time       : 0.023917 s  (scatter + halo + gather)
+Tp (total parallel)      : 3.092541 s
+Speedup Sp               : 0.5464
+Comm/Computation ratio   : 0.0174
+Efficiency E             : 0.0683
+Output image             : ./image2_1280x720_edge_p1.bmp
