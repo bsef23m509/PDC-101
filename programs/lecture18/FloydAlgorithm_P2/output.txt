@@ -1,0 +1,13 @@
+Initial Matrix:
+  0  20   2  14 
+ 12   0   2   5 
+ 18   3   0   9 
+  9   8  18   0 
+
+Final Matrix:
+  0   5   2  10 
+ 12   0   2   5 
+ 15   3   0   8 
+  9   8  10   0 
+
+Parallel Column Time: 0.000893 seconds
