@@ -10,4 +10,4 @@ Final Matrix:
  15   3   0   8 
   9   8  10   0 
 
-Parallel Column Time: 0.000893 seconds
+Parallel Column Time: 0.000501 seconds

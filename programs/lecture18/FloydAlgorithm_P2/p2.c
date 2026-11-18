@@ -45,21 +45,19 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // Root's complete matrix.
-    int *dist = malloc(n * n * sizeof(int));
+    int *dist = NULL;
+    int *packed = NULL;
 
-    // Counts and displacements for distributing complete column blocks.
     int *counts = malloc(p * sizeof(int));
     int *displs = malloc(p * sizeof(int));
 
-    // Counts and displacements for gathering pivot-row portions.
     int *col_counts = malloc(p * sizeof(int));
     int *col_displs = malloc(p * sizeof(int));
 
     int offset = 0;
     int packed_offset = 0;
 
-    // Calculate each process's column distribution.
+    // Calculate column distribution.
     for (int r = 0; r < p; r++)
     {
         int cols = n / p + (r < n % p);
@@ -77,21 +75,18 @@ int main(int argc, char *argv[])
     int local_cols = col_counts[rank];
     int start_col = col_displs[rank];
 
-    // Each process stores its columns in row-major format.
-    int *local = malloc((size_t)n * local_cols * sizeof(int));
+    int *local = malloc((size_t)n * (local_cols > 0 ? local_cols : 1)
+                        * sizeof(int));
 
-    // Packed matrix is needed only at root.
-    int *packed = NULL;
-
-    // Pivot row and pivot column.
     int *row = malloc(n * sizeof(int));
     int *col = malloc(n * sizeof(int));
 
-    // Each process's portion of the pivot row.
-    int *local_row = malloc((local_cols > 0 ? local_cols : 1) * sizeof(int));
+    int *local_row = malloc((local_cols > 0 ? local_cols : 1)
+                            * sizeof(int));
 
     if (rank == 0)
     {
+        dist = malloc((size_t)n * n * sizeof(int));
         packed = malloc((size_t)n * n * sizeof(int));
 
         srand(12345);
@@ -112,7 +107,7 @@ int main(int argc, char *argv[])
             printMatrix(n, dist);
         }
 
-        // Pack columns process by process in row-major order.
+        // Pack columns in row-major order for each process.
         for (int r = 0; r < p; r++)
         {
             int cols = col_counts[r];
@@ -143,31 +138,40 @@ int main(int argc, char *argv[])
     // Floyd-Warshall algorithm.
     for (int k = 0; k < n; k++)
     {
-        // Step 1: Extract local portion of pivot row.
+        // 1. Extract local portion of pivot row.
         for (int j = 0; j < local_cols; j++)
         {
             local_row[j] = local[k * local_cols + j];
         }
 
-        // Step 2: Gather complete pivot row at root.
+        // 2. Gather pivot row at root.
         MPI_Gatherv(
             local_row, local_cols, MPI_INT,
             row, col_counts, col_displs, MPI_INT,
             0, MPI_COMM_WORLD
         );
 
-        // Step 3: Broadcast complete pivot row.
+        // 3. Broadcast complete pivot row.
         MPI_Bcast(row, n, MPI_INT, 0, MPI_COMM_WORLD);
 
-        // Step 4: Find the owner of pivot column k.
+        // 4. Find owner of pivot column.
         int owner = 0;
 
-        while (k >= col_displs[owner] + col_counts[owner])
+        while (owner < p &&
+               k >= col_displs[owner] + col_counts[owner])
         {
             owner++;
         }
 
-        // Step 5: Owner extracts pivot column.
+        if (owner >= p)
+        {
+            if (rank == 0)
+                printf("Error: pivot column owner not found.\n");
+
+            MPI_Abort(MPI_COMM_WORLD, 1);
+        }
+
+        // 5. Owner extracts pivot column.
         if (rank == owner)
         {
             int local_k = k - start_col;
@@ -178,10 +182,10 @@ int main(int argc, char *argv[])
             }
         }
 
-        // Step 6: Broadcast pivot column.
+        // 6. Broadcast pivot column.
         MPI_Bcast(col, n, MPI_INT, owner, MPI_COMM_WORLD);
 
-        // Step 7: Update locally assigned columns.
+        // 7. Update local columns.
         for (int i = 0; i < n; i++)
         {
             for (int j = 0; j < local_cols; j++)
@@ -197,14 +201,14 @@ int main(int argc, char *argv[])
             }
         }
 
-        // Step 8: Gather updated column blocks at root.
+        // 8. Gather updated column blocks at root.
         MPI_Gatherv(
             local, counts[rank], MPI_INT,
             packed, counts, displs, MPI_INT,
             0, MPI_COMM_WORLD
         );
 
-        // Step 9: Reconstruct complete matrix at root.
+        // 9. Reconstruct complete matrix at root.
         if (rank == 0)
         {
             for (int r = 0; r < p; r++)
@@ -240,12 +244,12 @@ int main(int argc, char *argv[])
     }
 
     free(dist);
+    free(packed);
     free(counts);
     free(displs);
     free(col_counts);
     free(col_displs);
     free(local);
-    free(packed);
     free(row);
     free(col);
     free(local_row);
@@ -254,4 +258,3 @@ int main(int argc, char *argv[])
 
     return 0;
 }
-
