@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
             }
         }
 
-        if (n < 5)
+        if (n < 7)
         {
             printf("Initial Matrix:\n");
             printMatrix(n, dist);
@@ -234,7 +234,7 @@ int main(int argc, char *argv[])
 
     if (rank == 0)
     {
-        if (n < 5)
+        if (n < 7)
         {
             printf("\nFinal Matrix:\n");
             printMatrix(n, dist);

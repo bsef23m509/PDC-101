@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (n < 5)
+    if (n < 7)
     {
         printf("Initial Matrix:\n");
         printMatrix(n, dist);
@@ -76,7 +76,7 @@ int main(int argc, char *argv[])
 
     clock_t end = clock();
 
-    if (n < 5)
+    if (n < 7)
     {
         printf("\nFinal Matrix:\n");
         printMatrix(n, dist);
