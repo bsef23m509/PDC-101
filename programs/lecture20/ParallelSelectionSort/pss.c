@@ -21,7 +21,6 @@ int main(int argc, char *argv[])
     }
 
     int *array = NULL, *counts = NULL, *displs = NULL;
-    int (*minima)[2] = NULL;
     int *local = malloc((n / p + (n % p != 0)) * sizeof(int));
     if (local == NULL)
         MPI_Abort(MPI_COMM_WORLD, 1);
@@ -31,8 +30,7 @@ int main(int argc, char *argv[])
         array = malloc(n * sizeof(int));
         counts = malloc(p * sizeof(int));
         displs = malloc(p * sizeof(int));
-        minima = malloc(p * sizeof(*minima));
-        if (array == NULL || counts == NULL || displs == NULL || minima == NULL)
+        if (array == NULL || counts == NULL || displs == NULL)
             MPI_Abort(MPI_COMM_WORLD, 1);
 
         srand(12345);
@@ -47,14 +45,17 @@ int main(int argc, char *argv[])
     for (int i = 0; i < n - 1; i++)
     {
         int remaining = n - i;
-        int count = remaining / p + (rank < remaining % p);
+        int base = remaining / p;
+        int extra = remaining % p;
+        int count = base + (rank < extra);
+        int local_start = i + rank * base + (rank < extra ? rank : extra);
         double time = MPI_Wtime();
         if (rank == 0)
         {
             int offset = i;
             for (int r = 0; r < p; r++)
             {
-                counts[r] = remaining / p + (r < remaining % p);
+                counts[r] = base + (r < extra);
                 displs[r] = offset;
                 offset += counts[r];
             }
@@ -67,41 +68,36 @@ int main(int argc, char *argv[])
         communication += MPI_Wtime() - time;
 
         time = MPI_Wtime();
-        // Send the minimum value and its index within this block.
-        int minimum[2] = {INT_MAX, -1};
-        for (int j = 0; j < count; j++)
+        int minimum[2] = {INT_MAX, INT_MAX};
+        if (count > 0)
+        {
+            minimum[0] = local[0];
+            minimum[1] = local_start;
+        }
+        for (int j = 1; j < count; j++)
         {
             if (local[j] < minimum[0])
             {
                 minimum[0] = local[j];
-                minimum[1] = j;
+                minimum[1] = local_start + j;
             }
         }
         parallel += MPI_Wtime() - time;
 
         time = MPI_Wtime();
-        MPI_Gather(minimum, 2, MPI_INT, minima, 2, MPI_INT, 0, MPI_COMM_WORLD);
+        int winner[2];
+        MPI_Reduce(minimum, winner, 1, MPI_2INT, MPI_MINLOC, 0, MPI_COMM_WORLD);
         communication += MPI_Wtime() - time;
 
         if (rank == 0)
         {
             time = MPI_Wtime();
-            int min = i;
-            for (int r = 0; r < p; r++)
-            {
-                if (minima[r][1] >= 0 && minima[r][0] < array[min])
-                    min = displs[r] + minima[r][1];
-            }
-
+            int min = winner[1];
             int temp = array[i];
             array[i] = array[min];
             array[min] = temp;
             sequential += MPI_Wtime() - time;
         }
-
-        time = MPI_Wtime();
-        MPI_Barrier(MPI_COMM_WORLD);
-        communication += MPI_Wtime() - time;
     }
 
     double end = MPI_Wtime();
@@ -136,7 +132,6 @@ int main(int argc, char *argv[])
     free(array);
     free(counts);
     free(displs);
-    free(minima);
     free(local);
     MPI_Finalize();
     return 0;
