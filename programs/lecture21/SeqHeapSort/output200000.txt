@@ -1,0 +1,1 @@
+Sequential time (ts): 0.061305000 seconds

@@ -1,0 +1,3 @@
+Parallel execution time: 256.329196547 seconds
+Communication time: 2.150080440 seconds
+Total MPI time: 256.348055141 seconds
