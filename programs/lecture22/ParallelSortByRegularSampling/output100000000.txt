@@ -1,0 +1,1 @@
+Parallel execution time: 6.523868480 seconds
