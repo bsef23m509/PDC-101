@@ -1,0 +1,4 @@
+MPI_Bcast Time:      0.000022572 seconds
+Scatter + Allgather: 0.000093531 seconds
+Speedup Ratio:       0.2413
+MPI_Bcast is 4.1437x faster

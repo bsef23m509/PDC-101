@@ -1,0 +1,4 @@
+MPI_Bcast Time:      1.149645127 seconds
+Scatter + Allgather: 0.947583235 seconds
+Speedup Ratio:       1.2132
+Scatter + Allgather is 1.2132x faster
