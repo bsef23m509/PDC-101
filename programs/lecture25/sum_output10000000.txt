@@ -1,0 +1,11 @@
+Array Size: 10000000
+
+Sequential Sum: 494911821
+Sequential Average: 49.4912
+Sequential Time: 0.027864818 s
+
+Parallel Sum: 494911821
+Parallel Average: 49.4912
+Parallel Time: 0.042574664 s
+
+Speedup: 0.6545

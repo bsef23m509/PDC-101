@@ -1,0 +1,10 @@
+Array Size: 1000000000
+Key: 67
+
+Sequential Count: 9994927
+Sequential Time: 43.331514090 s
+
+Parallel Count: 9994927
+Parallel Time: 21.482382758 s
+
+Speedup: 2.0171

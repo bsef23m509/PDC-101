@@ -4,7 +4,7 @@
 
 int main(int argc, char* argv[]){
     char* num_threads_str = getenv("OMP_NUM_THREADS");
-    int num_threads;
+    int num_threads = 4;
     if(num_threads_str != NULL){
         num_threads=atoi(num_threads_str);
     }
