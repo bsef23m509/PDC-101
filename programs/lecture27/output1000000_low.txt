@@ -1,0 +1,9 @@
+Sequential: Sum = 15259, Count = 5102, Time = 0.004350
+Critical:   Sum = 15259, Count = 5102, Time = 0.006072
+Atomic:     Sum = 15259, Count = 5102, Time = 0.004206
+Reduction:  Sum = 15259, Count = 5102, Time = 0.003897
+
+Speedups:
+Critical:  0.7164x
+Atomic:    1.0342x
+Reduction: 1.1161x

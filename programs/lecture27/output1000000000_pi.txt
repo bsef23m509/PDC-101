@@ -1,0 +1,4 @@
+N = 1000000000
+Points inside = 785396633
+Estimated Pi = 3.1415865320
+Time = 6.082663982 seconds
